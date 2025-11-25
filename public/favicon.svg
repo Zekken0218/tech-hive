@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <style>
+      .neon-glow {
+        filter: drop-shadow(0 0 4px #00d4ff) drop-shadow(0 0 8px #00d4ff);
+      }
+    </style>
+  </defs>
+  <rect width="32" height="32" fill="#0a0a0a" rx="4"/>
+  <path d="M16 4L14 12H10L16 20L18 12H22L16 4Z" fill="#00d4ff" class="neon-glow"/>
+</svg>
