@@ -1,5 +1,5 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { ShoppingCart, User, Search, Menu, Zap, LogOut, Shield } from "lucide-react";
+import { ShoppingCart, User, Search, Menu, Zap, LogOut, Shield, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { toast } from "sonner";
 
 export const Header = () => {
@@ -19,6 +20,7 @@ export const Header = () => {
   const { cart, clearCart } = useData();
   const navigate = useNavigate();
   const location = useLocation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const isAdminPage = location.pathname.startsWith('/admin');
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -29,6 +31,8 @@ export const Header = () => {
     toast.success("Logged out successfully");
     navigate('/');
   };
+
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -127,9 +131,52 @@ export const Header = () => {
               </Button>
             )}
 
-            <Button variant="ghost" size="icon" className="md:hidden">
-              <Menu className="h-5 w-5" />
-            </Button>
+            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="md:hidden">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-80">
+                <div className="flex flex-col gap-6 mt-6">
+                  {/* Mobile Search */}
+                  <div className="flex items-center gap-2 bg-muted rounded-md px-3 py-2">
+                    <Search className="h-4 w-4 text-muted-foreground" />
+                    <Input
+                      type="text"
+                      placeholder="Search products..."
+                      className="bg-transparent border-none outline-none text-sm placeholder:text-muted-foreground flex-1"
+                    />
+                  </div>
+                  
+                  {/* Mobile Navigation */}
+                  {!isAdminPage && (
+                    <nav className="flex flex-col gap-4">
+                      <Link to="/products" className="text-sm font-medium hover:text-primary transition-colors" onClick={closeMobileMenu}>
+                        Products
+                      </Link>
+                      <Link to="/products?category=phones" className="text-sm font-medium hover:text-primary transition-colors" onClick={closeMobileMenu}>
+                        Phones
+                      </Link>
+                      <Link to="/products?category=laptops" className="text-sm font-medium hover:text-primary transition-colors" onClick={closeMobileMenu}>
+                        Laptops
+                      </Link>
+                      <Link to="/products?category=accessories" className="text-sm font-medium hover:text-primary transition-colors" onClick={closeMobileMenu}>
+                        Accessories
+                      </Link>
+                    </nav>
+                  )}
+                  
+                  {/* Mobile Cart */}
+                  {!isAdminPage && (
+                    <Button variant="outline" className="justify-start" onClick={() => { navigate('/cart'); closeMobileMenu(); }}>
+                      <ShoppingCart className="mr-2 h-4 w-4" />
+                      Cart ({cartCount})
+                    </Button>
+                  )}
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </div>
